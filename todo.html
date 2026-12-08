@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rakshayaa - To-Do List</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+  body{background:#F0F6FF;display:flex;justify-content:center;padding:30px 15px}
+  .box{background:white;width:100%;max-width:450px;padding:25px;border-radius:20px;box-shadow:0 5px 20px rgba(0,0,0,0.1)}
+  h1{text-align:center;color:#4A6CF7;margin-bottom:5px}
+  p{text-align:center;color:#777;margin-bottom:20px;font-size:14px}
+  .input-row{display:flex;gap:10px;margin-bottom:20px}
+  input{flex:1;padding:12px;border:2px solid #ddd;border-radius:10px;outline:none;font-size:15px}
+  input:focus{border-color:#4A6CF7}
+  button{padding:12px 20px;background:#4A6CF7;color:white;border:none;border-radius:10px;font-weight:bold;cursor:pointer}
+  ul{list-style:none}
+  li{background:#F8F9FF;padding:12px 15px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  li.done span{text-decoration:line-through;color:#aaa}
+  .btns button{padding:6px 10px;font-size:12px;margin-left:5px}
+  .btns .del{background:#FF6B6B}
+  .btns .done-btn{background:#22C55E}
+</style>
+</head>
+<body>
+
+<div class="box">
+  <h1>✅ My To-Do List</h1>
+  <p>By Rakshayaa - Frontend Developer</p>
+
+  <div class="input-row">
+    <input type="text" id="taskInput" placeholder="Add your task here...">
+    <button onclick="addTask()">Add</button>
+  </div>
+
+  <ul id="taskList"></ul>
+</div>
+
+<script>
+  let tasks = JSON.parse(localStorage.getItem('rakshayaa_tasks')) || [];
+
+  function saveTasks(){
+    localStorage.setItem('rakshayaa_tasks', JSON.stringify(tasks));
+  }
+
+  function showTasks(){
+    let list = document.getElementById('taskList');
+    list.innerHTML = '';
+    tasks.forEach((task, index) => {
+      let li = document.createElement('li');
+      if(task.done) li.classList.add('done');
+      li.innerHTML = `<span>${task.text}</span>
+      <div class="btns">
+        <button class="done-btn" onclick="toggleTask(${index})">✓</button>
+        <button class="del" onclick="deleteTask(${index})">X</button>
+      </div>`;
+      list.appendChild(li);
+    });
+  }
+
+  function addTask(){
+    let input = document.getElementById('taskInput');
+    let text = input.value.trim();
+    if(text === ''){ alert('Please type a task!'); return; }
+    tasks.push({text: text, done: false});
+    saveTasks();
+    showTasks();
+    input.value = '';
+  }
+
+  function toggleTask(index){
+    tasks[index].done = !tasks[index].done;
+    saveTasks();
+    showTasks();
+  }
+
+  function deleteTask(index){
+    tasks.splice(index, 1);
+    saveTasks();
+    showTasks();
+  }
+
+  document.getElementById('taskInput').addEventListener('keypress', function(e){
+    if(e.key === 'Enter'){ addTask(); }
+  });
+
+  showTasks();
+</script>
+
+</body>
+</html>
